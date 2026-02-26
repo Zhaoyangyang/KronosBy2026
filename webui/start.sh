@@ -1,40 +1,25 @@
 #!/bin/bash
 
-# Kronos Web UI startup script
+# Kronos Web UI 启动脚本
 
-echo "🚀 Starting Kronos Web UI..."
-echo "================================"
+cd "$(dirname "$0")"
 
-# Check if Python is installed
-if ! command -v python3 &> /dev/null; then
-    echo "❌ Python3 not installed, please install Python3 first"
-    exit 1
-fi
-
-# Check if in correct directory
-if [ ! -f "app.py" ]; then
-    echo "❌ Please run this script in the webui directory"
-    exit 1
-fi
-
-# Check dependencies
-echo "📦 Checking dependencies..."
-if ! python3 -c "import flask, flask_cors, pandas, numpy, plotly" &> /dev/null; then
-    echo "⚠️  Missing dependencies, installing..."
-    pip3 install -r requirements.txt
-    if [ $? -ne 0 ]; then
-        echo "❌ Dependencies installation failed"
-        exit 1
-    fi
-    echo "✅ Dependencies installation completed"
+# 检查虚拟环境
+if [ -d "../venv" ]; then
+    echo "激活虚拟环境..."
+    source ../venv/bin/activate
+elif [ -d "venv" ]; then
+    echo "激活虚拟环境..."
+    source venv/bin/activate
 else
-    echo "✅ All dependencies installed"
+    echo "警告: 未找到虚拟环境，使用系统Python"
 fi
 
-# Start application
-echo "🌐 Starting Web server..."
-echo "Access URL: http://localhost:7070"
-echo "Press Ctrl+C to stop server"
-echo ""
+# 安装依赖
+echo "检查并安装依赖..."
+pip install -q flask flask-cors plotly pandas numpy 2>/dev/null
 
-python3 app.py
+# 启动应用
+echo "启动 Flask 应用..."
+echo "访问地址: http://localhost:7070/prediction"
+python app.py
